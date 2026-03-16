@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tábiyat álemi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --green-dark: #1a3c2e;
+            --green: #2d6a4f;
+            --green-mid: #40916c;
+            --green-light: #74c69d;
+            --cream: #f8f5f0;
+            --brown: #7b5e3a;
+            --white: #ffffff;
+            --text: #2c3e2d;
+            --shadow: 0 8px 32px rgba(0,0,0,0.15);
+        }
+
+        body { font-family: 'Lato', sans-serif; color: var(--text); background: var(--cream); overflow-x: hidden; }
+
+        /* ===== PAGES ===== */
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* ===== NAVBAR ===== */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            background: rgba(26,60,46,0.97);
+            backdrop-filter: blur(10px);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; height: 68px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+        }
+        .logo { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--green-light); cursor: pointer; letter-spacing: 1px; }
+        .nav-links { display: flex; list-style: none; gap: 8px; }
+        .nav-links li a {
+            color: rgba(255,255,255,0.8); text-decoration: none;
+            padding: 8px 18px; border-radius: 25px; font-size: 0.92rem;
+            transition: all 0.3s; font-weight: 400; letter-spacing: 0.5px;
+            cursor: pointer;
+        }
+        .nav-links li a:hover, .nav-links li a.active {
+            background: var(--green-light); color: var(--green-dark); font-weight: 700;
+        }
+        .burger { display: none; font-size: 1.5rem; color: white; cursor: pointer; }
+
+        /* ===== HERO ===== */
+        .hero {
+            height: 100vh; position: relative; display: flex; align-items: center; justify-content: center;
+            overflow: hidden;
+        }
+        .hero-bg {
+            position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+            transform: scale(1.05); transition: transform 8s ease;
+        }
+        .hero:hover .hero-bg { transform: scale(1.0); }
+        .hero-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, rgba(26,60,46,0.75) 0%, rgba(45,106,79,0.5) 50%, rgba(0,0,0,0.4) 100%);
+        }
+        .hero-content {
+            position: relative; z-index: 2; text-align: center; color: white;
+            max-width: 800px; padding: 20px; animation: fadeUp 1s ease;
+        }
+        .hero-tag {
+            display: inline-block; background: var(--green-light); color: var(--green-dark);
+            padding: 6px 20px; border-radius: 25px; font-size: 0.85rem; font-weight: 700;
+            letter-spacing: 2px; text-transform: uppercase; margin-bottom: 20px;
+        }
+        .hero-content h1 {
+            font-family: 'Playfair Display', serif; font-size: clamp(2.5rem, 6vw, 4.5rem);
+            line-height: 1.15; margin-bottom: 20px; text-shadow: 0 2px 20px rgba(0,0,0,0.3);
+        }
+        .hero-content h1 em { font-style: italic; color: var(--green-light); }
+        .hero-content p { font-size: 1.15rem; opacity: 0.9; margin-bottom: 35px; font-weight: 300; line-height: 1.7; }
+        .scroll-hint {
+            position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+            color: white; font-size: 0.85rem; opacity: 0.7; animation: bounce 2s infinite;
+            letter-spacing: 1px;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn-primary {
+            display: inline-block; background: var(--green-light); color: var(--green-dark);
+            padding: 14px 32px; border-radius: 35px; text-decoration: none; font-weight: 700;
+            font-size: 0.95rem; transition: all 0.3s; margin: 6px; cursor: pointer;
+            border: none; letter-spacing: 0.5px;
+        }
+        .btn-primary:hover { background: white; transform: translateY(-3px); box-shadow: var(--shadow); }
+        .btn-secondary {
+            display: inline-block; border: 2px solid rgba(255,255,255,0.7); color: white;
+            padding: 13px 30px; border-radius: 35px; text-decoration: none; font-weight: 400;
+            font-size: 0.95rem; transition: all 0.3s; margin: 6px; cursor: pointer;
+            background: transparent;
+        }
+        .btn-secondary:hover { background: rgba(255,255,255,0.15); transform: translateY(-3px); }
+
+        /* ===== SECTIONS ===== */
+        .section { padding: 90px 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .section-title {
+            font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 2.8rem);
+            color: var(--green-dark); text-align: center; margin-bottom: 12px;
+        }
+        .section-sub { text-align: center; color: #666; font-size: 1.05rem; margin-bottom: 55px; font-weight: 300; }
+
+        /* ===== CARDS ===== */
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px; }
+        .card {
+            background: white; border-radius: 18px; overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08); transition: all 0.35s;
+        }
+        .card:hover { transform: translateY(-8px); box-shadow: 0 16px 48px rgba(0,0,0,0.15); }
+        .card-img { height: 200px; overflow: hidden; }
+        .card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+        .card:hover .card-img img { transform: scale(1.08); }
+        .card-body { padding: 24px; }
+        .card-body h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; margin-bottom: 10px; color: var(--green-dark); }
+        .card-body p { font-size: 0.93rem; line-height: 1.65; color: #555; margin-bottom: 15px; }
+        .card-link { color: var(--green); font-weight: 700; text-decoration: none; font-size: 0.9rem; transition: color 0.2s; cursor: pointer; }
+        .card-link:hover { color: var(--green-dark); }
+
+        /* ===== STATS ===== */
+        .stats-section {
+            background: linear-gradient(135deg, var(--green-dark) 0%, var(--green) 100%);
+            padding: 70px 20px;
+        }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 30px; text-align: center; }
+        .stat-item { color: white; }
+        .stat-num { display: block; font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; color: var(--green-light); margin-bottom: 8px; }
+        .stat-label { font-size: 0.9rem; opacity: 0.85; letter-spacing: 0.5px; }
+
+        /* ===== TABLE ===== */
+        .table-section { padding: 90px 20px; background: white; }
+        .nature-table { width: 100%; border-collapse: collapse; border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
+        .nature-table thead { background: var(--green-dark); }
+        .nature-table thead th { color: white; padding: 16px 20px; text-align: left; font-size: 0.9rem; letter-spacing: 0.5px; font-weight: 700; }
+        .nature-table tbody tr { transition: background 0.2s; }
+        .nature-table tbody tr:nth-child(even) { background: #f0f7f4; }
+        .nature-table tbody tr:hover { background: #d8f0e5; }
+        .nature-table tbody td { padding: 14px 20px; border-bottom: 1px solid #e8f0eb; font-size: 0.92rem; }
+
+        /* ===== HIGHLIGHT ===== */
+        .highlight-section { padding: 90px 20px; background: var(--cream); }
+        .highlight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+        .badge {
+            display: inline-block; background: #e8f5ee; color: var(--green);
+            padding: 6px 18px; border-radius: 20px; font-size: 0.85rem; font-weight: 700;
+            margin-bottom: 16px; letter-spacing: 1px;
+        }
+        .highlight-text h2 { font-family: 'Playfair Display', serif; font-size: 2.2rem; margin-bottom: 16px; color: var(--green-dark); }
+        .highlight-text p { color: #555; line-height: 1.7; margin-bottom: 20px; }
+        .highlight-list { list-style: none; margin-bottom: 28px; }
+        .highlight-list li { padding: 8px 0; font-size: 0.95rem; color: #444; }
+        .highlight-img { position: relative; }
+        .highlight-img img { width: 100%; border-radius: 18px; box-shadow: var(--shadow); }
+        .img-badge {
+            position: absolute; bottom: -16px; left: 24px;
+            background: var(--green-dark); color: white; padding: 10px 22px;
+            border-radius: 30px; font-weight: 700; font-size: 0.9rem; box-shadow: var(--shadow);
+        }
+
+        /* ===== PAGE HERO ===== */
+        .page-hero {
+            height: 45vh; position: relative; display: flex; align-items: center; justify-content: center;
+            overflow: hidden; margin-top: 68px;
+        }
+        .page-hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .page-hero-overlay { position: absolute; inset: 0; background: rgba(26,60,46,0.65); }
+        .page-hero-content { position: relative; z-index: 2; text-align: center; color: white; }
+        .page-hero-content h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5vw, 3.5rem); margin-bottom: 12px; }
+        .page-hero-content p { font-size: 1.05rem; opacity: 0.85; font-weight: 300; }
+
+        /* ===== ABOUT PAGE ===== */
+        .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
+        .about-main-img { width: 100%; border-radius: 16px; box-shadow: var(--shadow); margin-bottom: 12px; }
+        .about-img-small-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .about-img-small-grid img { width: 100%; height: 140px; object-fit: cover; border-radius: 12px; }
+        .about-text-col h2 { font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 16px; color: var(--green-dark); }
+        .about-text-col p { color: #555; line-height: 1.75; margin-bottom: 16px; }
+        .about-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 24px; }
+        .fact { display: flex; align-items: center; gap: 14px; background: #f0f9f4; padding: 14px; border-radius: 12px; }
+        .fact-icon { font-size: 1.8rem; }
+        .fact strong { display: block; color: var(--green-dark); font-size: 0.92rem; }
+        .fact p { color: #666; font-size: 0.85rem; margin: 0; }
+
+        /* ===== ECO GRID ===== */
+        .eco-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+        .eco-card { border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.1); background: white; transition: transform 0.3s; }
+        .eco-card:hover { transform: translateY(-6px); }
+        .eco-card img { width: 100%; height: 210px; object-fit: cover; }
+        .eco-info { padding: 22px; }
+        .eco-info h3 { font-family: 'Playfair Display', serif; font-size: 1.15rem; margin-bottom: 10px; color: var(--green-dark); }
+        .eco-info p { font-size: 0.9rem; color: #555; line-height: 1.65; }
+
+        /* ===== THREATS ===== */
+        .threats-section { background: linear-gradient(135deg, #1a3c2e, #2d5016); padding: 90px 20px; }
+        .threats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; }
+        .threat-card { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); padding: 30px; border-radius: 16px; color: white; transition: background 0.3s; }
+        .threat-card:hover { background: rgba(255,255,255,0.18); }
+        .threat-icon { font-size: 2.5rem; margin-bottom: 14px; }
+        .threat-card h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; margin-bottom: 10px; }
+        .threat-card p { font-size: 0.9rem; opacity: 0.85; line-height: 1.65; }
+
+        /* ===== GALLERY PAGE ===== */
+        .gallery-filter { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 40px; }
+        .filter-btn {
+            padding: 9px 22px; border-radius: 25px; border: 2px solid var(--green);
+            background: transparent; color: var(--green); font-size: 0.9rem; cursor: pointer; transition: all 0.3s;
+        }
+        .filter-btn:hover, .filter-btn.active { background: var(--green); color: white; }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-auto-rows: 240px;
+            gap: 16px;
+        }
+        .gallery-item { position: relative; overflow: hidden; border-radius: 14px; cursor: pointer; }
+        .gallery-item.wide { grid-column: span 2; }
+        .gallery-item.tall { grid-row: span 2; }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+        .gallery-item:hover img { transform: scale(1.08); }
+        .gallery-overlay {
+            position: absolute; inset: 0; background: linear-gradient(to top, rgba(26,60,46,0.85) 0%, transparent 60%);
+            display: flex; flex-direction: column; justify-content: flex-end; padding: 20px;
+            opacity: 0; transition: opacity 0.3s; color: white;
+        }
+        .gallery-item:hover .gallery-overlay { opacity: 1; }
+        .gallery-overlay h4 { font-family: 'Playfair Display', serif; font-size: 1.1rem; margin-bottom: 4px; }
+        .gallery-overlay p { font-size: 0.82rem; opacity: 0.8; }
+
+        /* ===== CONTACT PAGE ===== */
+        .contact-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 60px; align-items: start; }
+        .contact-info h2 { font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 16px; color: var(--green-dark); }
+        .contact-info p { color: #555; line-height: 1.7; margin-bottom: 30px; }
+        .contact-detail { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+        .contact-icon { width: 46px; height: 46px; background: #e8f5ee; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+        .contact-detail strong { display: block; font-size: 0.85rem; color: #888; margin-bottom: 2px; }
+        .contact-detail span { color: var(--text); font-size: 0.95rem; }
+        .contact-form { background: white; padding: 40px; border-radius: 20px; box-shadow: var(--shadow); }
+        .contact-form h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 24px; color: var(--green-dark); }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 0.88rem; font-weight: 700; color: var(--green-dark); margin-bottom: 7px; letter-spacing: 0.3px; }
+        .form-group input, .form-group textarea {
+            width: 100%; padding: 13px 16px; border: 2px solid #e0ede6;
+            border-radius: 10px; font-size: 0.95rem; font-family: 'Lato', sans-serif;
+            transition: border-color 0.3s; background: #fafff9; color: var(--text);
+        }
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--green-light); }
+        .form-group textarea { min-height: 130px; resize: vertical; }
+        .form-submit {
+            width: 100%; padding: 15px; background: var(--green); color: white;
+            border: none; border-radius: 35px; font-size: 1rem; font-weight: 700;
+            cursor: pointer; transition: all 0.3s; letter-spacing: 0.5px;
+        }
+        .form-submit:hover { background: var(--green-dark); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(45,106,79,0.35); }
+        .success-msg { display: none; text-align: center; padding: 20px; background: #e8f5ee; border-radius: 12px; color: var(--green-dark); font-weight: 700; margin-top: 16px; font-size: 1.05rem; }
+
+        /* ===== MAP SECTION ===== */
+        .map-section { background: var(--cream); padding: 90px 20px; }
+        .nature-spots { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+        .spot-card {
+            background: white; border-radius: 14px; overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08); transition: transform 0.3s;
+        }
+        .spot-card:hover { transform: translateY(-5px); }
+        .spot-card img { width: 100%; height: 160px; object-fit: cover; }
+        .spot-info { padding: 16px; }
+        .spot-info h4 { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--green-dark); margin-bottom: 6px; }
+        .spot-info p { font-size: 0.83rem; color: #666; }
+        .spot-tag { display: inline-block; background: #e8f5ee; color: var(--green); padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; margin-top: 8px; }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background: var(--green-dark); color: rgba(255,255,255,0.85);
+            padding: 60px 20px 0;
+        }
+        .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 40px; max-width: 1200px; margin: 0 auto; padding-bottom: 40px; }
+        .footer-brand .logo { font-size: 1.3rem; margin-bottom: 12px; display: block; }
+        .footer-brand p { font-size: 0.9rem; opacity: 0.75; line-height: 1.6; }
+        .footer-grid h4 { font-size: 0.95rem; color: var(--green-light); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px; }
+        .footer-grid ul { list-style: none; }
+        .footer-grid ul li { margin-bottom: 10px; }
+        .footer-grid ul li a { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; cursor: pointer; }
+        .footer-grid ul li a:hover { color: var(--green-light); }
+        .footer-contact p { font-size: 0.9rem; margin-bottom: 10px; opacity: 0.8; }
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,0.1); padding: 20px;
+            text-align: center; font-size: 0.85rem; opacity: 0.6; max-width: 1200px; margin: 0 auto;
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes bounce { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-10px); } }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 900px) {
+            .highlight-grid, .about-grid, .contact-grid, .footer-grid { grid-template-columns: 1fr; }
+            nav { padding: 0 20px; }
+            .nav-links { display: none; position: fixed; top: 68px; left: 0; right: 0; background: var(--green-dark); flex-direction: column; padding: 20px; gap: 4px; }
+            .nav-links.open { display: flex; }
+            .burger { display: block; }
+            .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+            .gallery-item.wide { grid-column: span 1; }
+        }
+        @media (max-width: 600px) {
+            .gallery-grid { grid-template-columns: 1fr; }
+            .about-img-small-grid { grid-template-columns: 1fr; }
+            .about-facts { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ============================================================ NAVBAR -->
+<nav>
+    <div class="logo" onclick="goPage('home')">🌿 Tábiyat álemi</div>
+    <ul class="nav-links" id="navLinks">
+        <li><a onclick="goPage('home')" id="nav-home" class="active">Bas bet</a></li>
+        <li><a onclick="goPage('about')" id="nav-about">Tábiyat haqqında</a></li>
+        <li><a onclick="goPage('gallery')" id="nav-gallery">Galereya</a></li>
+        <li><a onclick="goPage('contact')" id="nav-contact">baylanıs</a></li>
+    </ul>
+    <div class="burger" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</div>
+</nav>
+
+<!-- ============================================================ HOME PAGE -->
+<div class="page active" id="page-home">
+    <!-- HERO -->
+    <div class="hero">
+        <img class="hero-bg" src="https://images.unsplash.com/photo-1501854140801-50d01698950b?w=1600&q=80" alt="Tabiat">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <span class="hero-tag">Tábiyattı ashıń</span>
+            <h1>Tabiyat — <em>Ómirdiń tiykarı</em></h1>
+            <p>Tawlar, toǵaylar, dáryalar hám okeanlar - tábiyattıń ájayıp dúnyasına xosh keldińiz.</p>
+            <button class="btn-primary" onclick="goPage('gallery')">Galereyanı kóriw</button>
+            <button class="btn-secondary" onclick="goPage('about')">Kóbirek bilip alıw</button>
+        </div>
+        <div class="scroll-hint">↓ Pastga aylantiring</div>
+    </div>
+
+    <!-- CARDS -->
+    <section class="section" style="background:var(--cream)">
+        <div class="container">
+            <h2 class="section-title"> Tábiyat gáziyneleri</h2>
+            <p class="section-sub">Jerdiń tórt tárepinen ájayıp tábiyat kórinisleri</p>
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-img"><img src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=500&q=80" alt="toǵay"></div>
+                    <div class="card-body">
+                        <h3>🌲 Toǵaylar</h3>
+                        <p>Dúnya togayları Jer júzi betiniń 31% in iyeleydi. Olar million túrli ósimlik hám haywanlardıń úyi.</p>
+                        <span class="card-link" onclick="goPage('about')">Batafsil →</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-img"><img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=500&q=80" alt="Tog'lar"></div>
+                    <div class="card-body">
+                        <h3>⛰️ Tawlar</h3>
+                        <p>Tawlar Jer júziniń 24% in quraydı hám 1 milliardtan artıq adam taw aymaqlarında jasaydı..</p>
+                        <span class="card-link" onclick="goPage('about')">Batafsil →</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-img"><img src="https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=500&q=80" alt="Daryolar"></div>
+                    <div class="card-body">
+                        <h3>🌊 Daryalar</h3>
+                        <p>Dúnya dáryaları dushshi suwdıń tiykarģı deregi bolip, olar adamzat civilizaciyasın qáliplestirgen.</p>
+                        <span class="card-link" onclick="goPage('about')">Batafsil →</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-img"><img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=500&q=80" alt="Tog' manzarasi"></div>
+                    <div class="card-body">
+                        <h3>🌅 Landshaftlar</h3>
+                        <p>Shóller, savannalar hám tundra - tábiyattıń hár qıylı hám gózzal landshaftları turmısqa tolı.</p>
+                        <span class="card-link" onclick="goPage('about')">Tolıq →</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- STATS -->
+    <div class="stats-section">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-item"><span class="stat-num">8.7M+</span><span class="stat-label">Biologiyalıq túr</span></div>
+                <div class="stat-item"><span class="stat-num">71%</span><span class="stat-label">Jer Suwǵa tolı</span></div>
+                <div class="stat-item"><span class="stat-num">3T+</span><span class="stat-label">Terekler sanı</span></div>
+                <div class="stat-item"><span class="stat-num">4.5B</span><span class="stat-label">Jıl Jer Jası</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABLE -->
+    <section class="table-section">
+        <div class="container">
+            <h2 class="section-title">Tabiyat Zonalari</h2>
+            <p class="section-sub">Jer betindegi tiykargı tábiyiy zonalar hám olardıń ózgeshelikleri</p>
+            <table class="nature-table">
+                <thead>
+                    <tr>
+                        <th>Zona atı</th>
+                        <th>Maydon (mln km²)</th>
+                        <th>Ortasha Temperatura</th>
+                        <th>Jawın-shashın</th>
+                        <th>Tiykarǵı ósimlikler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Tropikalıq togay</td><td>17.0</td><td>25–30°C</td><td>2000+ mm/yil</td><td>Palma, liyana, mahogany</td></tr>
+                    <tr><td>Ortasha togay</td><td>10.4</td><td>5–15°C</td><td>500–1500 mm/yil</td><td>Eman, zarang, qayin</td></tr>
+                    <tr><td>Savanna</td><td>19.5</td><td>20–30°C</td><td>250–1000 mm/yil</td><td>O't, akatsiya</td></tr>
+                    <tr><td>Shól</td><td>33.0</td><td>30–50°C (kun)</td><td>&lt;250 mm/yil</td><td>Kaktus, saxsovul</td></tr>
+                    <tr><td>Tundra</td><td>11.5</td><td>-10 – 5°C</td><td>150–250 mm/yil</td><td>Mox, lishaynik</td></tr>
+                    <tr><td>Tayga</td><td>17.0</td><td>-5 – 10°C</td><td>300–800 mm/yil</td><td>Qarag'ay, archa</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- HIGHLIGHT -->
+    <section class="highlight-section">
+        <div class="container">
+            <div class="highlight-grid">
+                <div class="highlight-text">
+                    <span class="badge">🌍 Áhmietli maǵlıwmat</span>
+                    <h2>Tábiyattı qorǵaw</h2>
+                    <p>Hár jılı 15 milliard terek kesiledi, biraq tek ǵana 5 milliard terek ósiriledi. Bul teńsalmaqlıqtı tiklew ushın biz bárshemiz háreket etiwimiz kerek.</p>
+                    <ul class="highlight-list">
+                        <li>✅ Suwdı únemlew ádetin qáliplestiriń</li>
+                        <li>✅ Terek egiń hám olarǵa ǵamxorlıq etiń</li>
+                        <li>✅ Qayta isletiletuǵın ónimlerden paydalanıń</li>
+                        <li>✅ Ekologiyalıq turizmdi qollap-quwatlań</li>
+                    </ul>
+                    <button class="btn-primary" onclick="goPage('contact')">Háreketke qosılıń</button>
+                </div>
+                <div class="highlight-img">
+                    <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&q=80" alt="Toǵay qorǵawı">
+                    <div class="img-badge">🌱 Jasıl Keleshek</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-brand"><span class="logo">🌿 Tábiyat álemi</span><p>Tábiyattı súyiw, onı qorǵawdan baslanadı.</p></div>
+            <div><h4>Sahifalar</h4><ul>
+                <li><a onclick="goPage('home')">Bas bet</a></li>
+                <li><a onclick="goPage('about')">Tabiyat Haqqinda</a></li>
+                <li><a onclick="goPage('gallery')">Galereya</a></li>
+                <li><a onclick="goPage('contact')">baylanıs</a></li>
+            </ul></div>
+            <div class="footer-contact"><h4>baylanıs</h4><p>📧 info@tabiat.uz</p><p>📞 +998 71 123 45 67</p><p>📍 Toshkent, O'zbekiston</p></div>
+        </div>
+        <div class="footer-bottom"><p>© 2026 Tábiyat álemi. Barlıq huqıqlar qorǵalǵan.</p></div>
+    </footer>
+</div>
+
+<!-- ============================================================ ABOUT PAGE -->
+<div class="page" id="page-about">
+    <div class="page-hero" style="margin-top:68px">
+        <img class="page-hero-bg" src="https://images.unsplash.com/photo-1518173946687-a4c8892bbd9f?w=1400&q=80" alt="Tabiyat">
+        <div class="page-hero-overlay"></div>
+        <div class="page-hero-content">
+            <h1>Tabiyat Haqqinda</h1>
+            <p>Jer planetasındaǵı tirishilik, ekosistemalar hám tábiyattıń ájayıbatları</p>
+        </div>
+    </div>
+
+    <section class="section" style="background:white">
+        <div class="container">
+            <div class="about-grid">
+                <div class="about-img-col">
+                    <img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=600&q=80" alt="Tábiyat kórinisi" class="about-main-img">
+                    <div class="about-img-small-grid">
+                        <img src="https://images.unsplash.com/photo-1490750967868-88df5691cc50?w=300&q=80" alt="Guller">
+                        <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?w=300&q=80" alt="Tawlar">
+                    </div>
+                </div>
+                <div class="about-text-col">
+                    <span class="badge">🌱 Tabiyat ne?</span>
+                    <h2>Tábiyat - Jer tirishiliginiń tiykarı</h2>
+                    <p>Tábiyat - bul bizdi qorshap turǵan barlıq tiri hám jansız nárselerimniń jıynaǵı. Ol hawa, suw, topiraq, ósimlikler, haywanlar hám basqa kóplegen elementlerdi óz ishine aladı.</p>
+                    <p>Tábiyat insan ushin azıq-awqat, suw, hawa hám basqa kóplegen resurslardı beredi. Sonıń menen birge, ol ruwxıy azıq hám ilham dáregi de bolıp tabıladı.</p>
+                    <div class="about-facts">
+                        <div class="fact"><span class="fact-icon">🌿</span><div><strong>Osimlikler</strong><p>300,000+ tur</p></div></div>
+                        <div class="fact"><span class="fact-icon">🦋</span><div><strong>Jánlikler</strong><p>1 million+ tur</p></div></div>
+                        <div class="fact"><span class="fact-icon">🐟</span><div><strong>Baliqlar</strong><p>33,000+ tur</p></div></div>
+                        <div class="fact"><span class="fact-icon">🦁</span><div><strong>Sutemizuvchilar</strong><p>5,500+ tur</p></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="background:var(--cream)">
+        <div class="container">
+            <h2 class="section-title">Tiykarǵı ekosistemalar</h2>
+            <p class="section-sub">Jer júzindegi hár túrli hám siyrek ushırasatuģın ekosistemalar</p>
+            <div class="eco-grid">
+                <div class="eco-card">
+                    <img src="https://images.unsplash.com/photo-1504893524553-b855bce32c67?w=500&q=80" alt="Daryalar">
+                    <div class="eco-info"><h3>🏞️ Dáryalar hám kóller</h3><p>Dushshi suw ekosistema pútkil planetadaģı suwdıń tek 3% in quraydı, biraq ol turmıslıq áhmiyetke iye. Bul ortalıqta 10 000 nan artıq balıq túri jasaydı.</p></div>
+                </div>
+                <div class="eco-card">
+                    <img src="https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=500&q=80" alt="Ormanlar">
+                    <div class="eco-info"><h3>🌳 Tropik toǵaylar</h3><p>Amazonka togayı dúnyadagi tiri organizmlerdiń 10% ten kóbiregin óz ishine aladı. Bul togaylar "Jer ókpesi" dep ataladı.</p></div>
+                </div>
+                <div class="eco-card">
+                    <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=500&q=80" alt="Okeanlar">
+                    <div class="eco-info"><h3>🌊 Okeanlar</h3><p>Dúnya okeanlarında 250 000 nan artıq túr bar. Okean Jer klimatın basqarıwda sheshiwshi rol oynaydı hám kislorodtıń yarımın islep shıģaradı.</p></div>
+                </div>
+                <div class="eco-card">
+                    <img src="https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=500&q=80" alt="Sholler">
+                    <div class="eco-info"><h3>🏜️ Sholler</h3><p>Shóller júdá qurǵaq bolıwına qaramastan, olar tirishilikke tolı. Kaktuslar hám túrli reptiliyalar bul qıyın sharayatta jasawģa beyimlesken.</p></div>
+                </div>
+                <div class="eco-card">
+                    <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=500&q=80" alt="Tawlar">
+                    <div class="eco-info"><h3>⛰️ Taw ekosisteması</h3><p>Tawlar biyiklik artqan sayın túrli zona hám mikroklimatlardı payda etedi. Gimalay, And hám Alp tawlarında siyrek ushırasatuģın túrler jasaydı.</p></div>
+                </div>
+                <div class="eco-card">
+                    <img src="https://images.unsplash.com/photo-1475924156734-496f6cac6ec1?w=500&q=80" alt="Tundra">
+                    <div class="eco-info"><h3>❄️ Arktika ham Tundra</h3><p>Polyarlıq poyaslar Jer klimat sistemasınıń tártiplestiriwshisi esaplanadı. Muzlıqlar taza suw rezervin saqlap, okean aģısların qáliplestiredi.</p></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="threats-section">
+        <div class="container">
+            <h2 class="section-title" style="color:#fff">Tábiyatqa qáwipler</h2>
+            <p class="section-sub" style="color:rgba(255,255,255,0.8)">Házirgi kúnde tábiyat dus kelip atırǵan tiykarǵı mashqalalar</p>
+            <div class="threats-grid">
+                <div class="threat-card"><div class="threat-icon">🌡️</div><h3>Klimat ózgeriwi</h3><p>Sońģi 150 jilda Jer temperaturası 1,1°C qa kóterildi. Bul muzlıqlardıń eriwi hám ekstremal hawa-rayı hádiyselerine alıp kelmekte..</p></div>
+                <div class="threat-card"><div class="threat-icon">🪓</div><h3>Toǵaylardıń joq etiliwi</h3><p>Hár minutta futbol maydanshası kólemindegi tropikalıq toǵay joq etilmekte. Bul karbonat angidridti kóbeytip, túrlerdiń joq bolıp ketiwine alıp kelmekte.</p></div>
+                <div class="threat-card"><div class="threat-icon">🏭</div><h3>Pataslanıw</h3><p>Hár jılı 8 million tonna plastik okeanlarımızǵa túsedi hám teńiz jánliklerine zıyan keltiredi.</p></div>
+                <div class="threat-card"><div class="threat-icon">💧</div><h3>Suw jetispewshiligi</h3><p>2050-jılǵa shekem dúnya xalqınıń yarımı suw jetispewshiligine dus keliwi kútilmekte.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-brand"><span class="logo">🌿 Tabiyat alemi</span><p>Tábiyattı súyiw, onı qorǵawdan baslanadı.</p></div>
+            <div><h4>Sahifalar</h4><ul>
+                <li><a onclick="goPage('home')">Bas bet</a></li>
+                <li><a onclick="goPage('about')">Tabiyat Haqqinda</a></li>
+                <li><a onclick="goPage('gallery')">Galereya</a></li>
+                <li><a onclick="goPage('contact')">baylanıs</a></li>
+            </ul></div>
+            <div class="footer-contact"><h4>Bog'lanish</h4><p>📧 info@tabiat.uz</p><p>📞 +998 71 123 45 67</p><p>📍 Toshkent, O'zbekiston</p></div>
+        </div>
+        <div class="footer-bottom"><p>© 2026 Tabiyat alemi. Barlıq huqıqlar qorǵalǵan.</p></div>
+    </footer>
+</div>
+
+<!-- ============================================================ GALLERY PAGE -->
+<div class="page" id="page-gallery">
+    <div class="page-hero" style="margin-top:68px">
+        <img class="page-hero-bg" src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1400&q=80" alt="Galereya">
+        <div class="page-hero-overlay"></div>
+        <div class="page-hero-content">
+            <h1>Tabiyat Galereyasi</h1>
+            <p>Dúnya boylap alınǵan eń sulıw tábiyat súwretleri</p>
+        </div>
+    </div>
+
+    <section class="section" style="background:var(--cream)">
+        <div class="container">
+            <div class="gallery-filter">
+                <button class="filter-btn active" onclick="filterGallery('all',this)">Barshesi</button>
+                <button class="filter-btn" onclick="filterGallery('ormon',this)">Toǵaylar</button>
+                <button class="filter-btn" onclick="filterGallery('tog',this)">Tawlar</button>
+                <button class="filter-btn" onclick="filterGallery('suv',this)">Suw</button>
+                <button class="filter-btn" onclick="filterGallery('hayvon',this)">Haywanlar</button>
+                <button class="filter-btn" onclick="filterGallery('gul',this)">Guller</button>
+            </div>
+            <div class="gallery-grid" id="galleryGrid">
+                <div class="gallery-item wide" data-cat="ormon"><img src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=800&q=80" alt="Jasil orman"><div class="gallery-overlay"><h4>Jasil Orman</h4><p>Amazondaǵı tropikalıq toǵay</p></div></div>
+                <div class="gallery-item" data-cat="tog"><img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&q=80" alt="Baland tog'lar"><div class="gallery-overlay"><h4>Biyik Shıńlar</h4><p>Gimalay tawları</p></div></div>
+                <div class="gallery-item" data-cat="suv"><img src="https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=600&q=80" alt="Sharshara"><div class="gallery-overlay"><h4>Sarqırama</h4><p>Qubla Amerika</p></div></div>
+                <div class="gallery-item" data-cat="hayvon"><img src="https://images.unsplash.com/photo-1474511320723-9a56873867b5?w=600&q=80" alt="Tulki"><div class="gallery-overlay"><h4>Jabayı Túlki</h4><p>Arqa Kanada</p></div></div>
+                <div class="gallery-item wide" data-cat="gul"><img src="https://images.unsplash.com/photo-1490750967868-88df5691cc50?w=800&q=80" alt="Lavanda"><div class="gallery-overlay"><h4>Lavanda dalalari</h4><p>Provans, Franciya</p></div></div>
+                <div class="gallery-item tall" data-cat="suv"><img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=80" alt="Okean"><div class="gallery-overlay"><h4>Tinish okean</h4><p>Gavayi atawları</p></div></div>
+                <div class="gallery-item" data-cat="ormon"><img src="https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=600&q=80" alt="Bahor o'rmoni"><div class="gallery-overlay"><h4>Báhár toǵayı</h4><p>Yaponiya</p></div></div>
+                <div class="gallery-item" data-cat="hayvon"><img src="https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?w=600&q=80" alt="Flamingolar"><div class="gallery-overlay"><h4>Flamingolar</h4><p>Afrika savannası</p></div></div>
+                <div class="gallery-item" data-cat="tog"><img src="https://images.unsplash.com/photo-1486870591958-9b9d0d1dda99?w=600&q=80" alt="Qorli tog'lar"><div class="gallery-overlay"><h4>Qarli tawlar</h4><p>Alp tawları</p></div></div>
+                <div class="gallery-item" data-cat="gul"><img src="https://images.unsplash.com/photo-1462275646964-a0e3386b89fa?w=600&q=80" alt="Lola"><div class="gallery-overlay"><h4>Lolazor</h4><p>Gollandiya</p></div></div>
+                <div class="gallery-item" data-cat="ormon"><img src="https://images.unsplash.com/photo-1518173946687-a4c8892bbd9f?w=600&q=80" alt="O'rmon yo'li"><div class="gallery-overlay"><h4>Toǵay jolı</h4><p>Jana Zelandiya</p></div></div>
+                <div class="gallery-item" data-cat="suv"><img src="https://images.unsplash.com/photo-1504893524553-b855bce32c67?w=600&q=80" alt="Daryo"><div class="gallery-overlay"><h4>Taw dáryası</h4><p>Norvegiya ferdi</p></div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Nature Spots -->
+    <section class="map-section">
+        <div class="container">
+            <h2 class="section-title">Ózbekstan tábiyatı gózzallıqları.</h2>
+            <p class="section-sub">Watanımızdaǵı eń ájayıp tábiyat mánzilleri</p>
+            <div class="nature-spots">
+                <div class="spot-card">
+                    <img src="https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=400&q=80" alt="Chimyon">
+                    <div class="spot-info"><h4>⛰️ Chimyon</h4><p>Tashkentten 80 km, taw hawası hám sulıw kórinisler</p><span class="spot-tag">Tog'</span></div>
+                </div>
+                <div class="spot-card">
+                    <img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=400&q=80" alt="Nurota">
+                    <div class="spot-info"><h4>🌿 Nurata tawları</h4><p>Nawayı wálayatı, biybaha flora hám fauna.</p><span class="spot-tag">O'rmon</span></div>
+                </div>
+                <div class="spot-card">
+                    <img src="https://images.unsplash.com/photo-1504893524553-b855bce32c67?w=400&q=80" alt="Orol dengizi">
+                    <div class="spot-info"><h4>💧 Zarafshan dáryası</h4><p>Samarqand hám Buxara wálayatları arqalı aǵadı</p><span class="spot-tag">Suv</span></div>
+                </div>
+                <div class="spot-card">
+                    <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400&q=80" alt="Qizilqum">
+                    <div class="spot-info"><h4>🏜️ Qizilqum</h4><p>Orta Aziya shóli, siyrek ushırasatuģın landshaft</p><span class="spot-tag">Cho'l</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-brand"><span class="logo">🌿 Tabiyat alemi</span><p>Tábiyattı súyiw, onı qorǵawdan baslanadı.</p></div>
+            <div><h4>Betler</h4><ul>
+                <li><a onclick="goPage('home')">Bas bet</a></li>
+                <li><a onclick="goPage('about')">Tabiyat Haqqinda</a></li>
+                <li><a onclick="goPage('gallery')">Galereya</a></li>
+                <li><a onclick="goPage('contact')">baylanıs</a></li>
+            </ul></div>
+            <div class="footer-contact"><h4>Baylanis</h4><p>📧 info@tabiat.uz</p><p>📞 +998 71 123 45 67</p><p>📍 Toshkent, O'zbekiston</p></div>
+        </div>
+        <div class="footer-bottom"><p>© 2026 Tabiyat alemi. Barlıq huqıqlar qorǵalǵan.</p></div>
+    </footer>
+</div>
+
+<!-- ============================================================ CONTACT PAGE -->
+<div class="page" id="page-contact">
+    <div class="page-hero" style="margin-top:68px">
+        <img class="page-hero-bg" src="https://images.unsplash.com/photo-1501854140801-50d01698950b?w=1400&q=80" alt="baylanis">
+        <div class="page-hero-overlay"></div>
+        <div class="page-hero-content">
+            <h1>Biz benen baylanısıń</h1>
+            <p>Sorawlar, usınıslar yamasa birge islesiw ushın múrájat etiń</p>
+        </div>
+    </div>
+
+    <section class="section" style="background:var(--cream)">
+        <div class="container">
+            <div class="contact-grid">
+                <div class="contact-info">
+                    <span class="badge">📬 Baylanis</span>
+                    <h2>Biz bárqulla Siz benen birge bolamız!</h2>
+                    <p>Tábiyattı qorǵaw, ekologiyalıq túrler yamasa basqa temalar boyınsha sorawlarıńız bolsa, biz benen baylanısıń. Komandamız sizge járdem beriwden quwanıshlı boladı.</p>
+                    <div class="contact-detail">
+                        <div class="contact-icon">📧</div>
+                        <div><strong>Elektron pochta</strong><span>info@tabiat.uz</span></div>
+                    </div>
+                    <div class="contact-detail">
+                        <div class="contact-icon">📞</div>
+                        <div><strong>Telefon</strong><span>+998 71 123 45 67</span></div>
+                    </div>
+                    <div class="contact-detail">
+                        <div class="contact-icon">📍</div>
+                        <div><strong>Manzil</strong><span>Toshkent, Amir Temur xiyoboni 1</span></div>
+                    </div>
+                    <div class="contact-detail">
+                        <div class="contact-icon">🕒</div>
+                        <div><strong>Ish vaqti</strong><span>Du–Ju: 9:00 – 18:00</span></div>
+                    </div>
+                    <div style="margin-top:32px">
+                        <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=500&q=80" alt="Tabiat" style="width:100%;border-radius:14px;box-shadow:var(--shadow)">
+                    </div>
+                </div>
+
+                <div class="contact-form">
+                    <h3>Xabar jiberiń</h3>
+                    <div class="form-group">
+                        <label for="fname">Ismingiz</label>
+                        <input type="text" id="fname" placeholder="Maselen: Jasur Karimov">
+                    </div>
+                    <div class="form-group">
+                        <label for="femail">Elektron Pochta</label>
+                        <input type="email" id="femail" placeholder="sizdin@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="fsubject">Tema</label>
+                        <input type="text" id="fsubject" placeholder="Xabar teması">
+                    </div>
+                    <div class="form-group">
+                        <label for="fmsg">Xabarınız</label>
+                        <textarea id="fmsg" placeholder="Xabarıńızdı usı jerge jazıń..."></textarea>
+                    </div>
+                    <button class="form-submit" onclick="submitForm()">📩 Xabar jiberiw</button>
+                    <div class="success-msg" id="successMsg">✅ Xabarıńız tabıslı jiberildi! Tez arada juwap beremiz.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-brand"><span class="logo">🌿 Tabiat alemi</span><p>Tábiyattı súyiw, onı qorǵawdan baslanadı.</p></div>
+            <div><h4>Betler</h4><ul>
+                <li><a onclick="goPage('home')">Bas bet</a></li>
+                <li><a onclick="goPage('about')">Tábiyat haqqında</a></li>
+                <li><a onclick="goPage('gallery')">Galereya</a></li>
+                <li><a onclick="goPage('contact')">baylanıs</a></li>
+            </ul></div>
+            <div class="footer-contact"><h4>baylanıs    </h4><p>📧 info@tabiat.uz</p><p>📞 +998 71 123 45 67</p><p>📍 Toshkent, O'zbekiston</p></div>
+        </div>
+        <div class="footer-bottom"><p>© 2026 Tábiyat Álemi. Barlıq huqıqlar qorǵalǵan.</p></div>
+    </footer>
+</div>
+
+<!-- ============================================================ JAVASCRIPT -->
+<script>
+    function goPage(name) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById('page-' + name).classList.add('active');
+        document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+        document.getElementById('nav-' + name).classList.add('active');
+        document.getElementById('navLinks').classList.remove('open');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function filterGallery(cat, btn) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.gallery-item').forEach(item => {
+            if (cat === 'all' || item.dataset.cat === cat) {
+                item.style.display = '';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+    }
+
+    function submitForm() {
+        const name = document.getElementById('fname').value.trim();
+        const email = document.getElementById('femail').value.trim();
+        const msg = document.getElementById('fmsg').value.trim();
+        if (!name || !email || !msg) {
+            alert('Iltimos, barcha maydonlarni to\'ldiring!');
+            return;
+        }
+        document.getElementById('successMsg').style.display = 'block';
+        document.getElementById('fname').value = '';
+        document.getElementById('femail').value = '';
+        document.getElementById('fsubject').value = '';
+        document.getElementById('fmsg').value = '';
+        setTimeout(() => { document.getElementById('successMsg').style.display = 'none'; }, 5000);
+    }
+</script>
+</body>
+</html>
